@@ -1,0 +1,9 @@
+User-agent: *
+Disallow: /
+
+# This legacy file is served at /legacy/robots.txt and is NOT the canonical
+# robots.txt for burnbright.click. The canonical robots is generated at /robots.txt
+# by app/robots.ts. Crawlers must not read this file as an authority.
+# Kept for historical archival only.
+
+Sitemap: https://burnbright.click/sitemap.xml

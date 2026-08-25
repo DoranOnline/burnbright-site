@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>BurnBright OKR Dashboard — Q2 2025</title>
+<link href="https://fonts.googleapis.com/css2?family=Heebo:wght@300;400;500;700;800&display=swap" rel="stylesheet"/>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:"Heebo",sans-serif;background:#0a0a0a;color:#fff;padding:32px;min-height:100vh}
+.header{display:flex;justify-content:space-between;align-items:center;margin-bottom:32px;flex-wrap:wrap;gap:16px}
+h1{font-size:24px;font-weight:800;background:linear-gradient(90deg,#FF4500,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent}
+.quarter{font-size:13px;font-weight:600;letter-spacing:.2em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:20px}
+.member-card{background:#111;border:1px solid rgba(255,255,255,.08);border-radius:12px;padding:24px;position:relative;overflow:hidden}
+.member-card::before{content:"";position:absolute;top:0;left:0;right:0;height:3px}
+.card-doran::before{background:linear-gradient(90deg,#8B0000,#FF4500)}
+.card-gal::before{background:linear-gradient(90deg,#4C1D95,#A78BFA)}
+.card-adi::before{background:linear-gradient(90deg,#0C4A6E,#38BDF8)}
+.card-noa::before{background:linear-gradient(90deg,#881337,#F472B6)}
+.member-header{display:flex;align-items:center;gap:12px;margin-bottom:20px}
+.member-avatar{width:44px;height:44px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.av-doran{background:linear-gradient(135deg,#8B0000,#FF4500)}
+.av-gal{background:linear-gradient(135deg,#4C1D95,#7C3AED)}
+.av-adi{background:linear-gradient(135deg,#0C4A6E,#0369A1)}
+.av-noa{background:linear-gradient(135deg,#881337,#BE185D)}
+.member-name{font-size:16px;font-weight:700}
+.member-role{font-size:11px;font-weight:600;letter-spacing:.12em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.okr-item{margin-bottom:14px}
+.okr-label{display:flex;justify-content:space-between;align-items:center;margin-bottom:5px}
+.okr-name{font-size:13px;color:rgba(255,255,255,.8)}
+.okr-val{font-size:12px;font-weight:700}
+.okr-bar{height:5px;background:rgba(255,255,255,.08);border-radius:3px;overflow:hidden;cursor:pointer}
+.okr-fill{height:100%;border-radius:3px;transition:width .3s}
+.fill-fire{background:linear-gradient(90deg,#FF4500,#FFD700)}
+.fill-purple{background:linear-gradient(90deg,#7C3AED,#A78BFA)}
+.fill-blue{background:linear-gradient(90deg,#0369A1,#38BDF8)}
+.fill-pink{background:linear-gradient(90deg,#BE185D,#F472B6)}
+.score-badge{display:inline-block;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:700;margin-top:12px}
+.score-hot{background:rgba(34,197,94,.15);color:#22c55e}
+.score-warm{background:rgba(255,165,0,.15);color:orange}
+.score-cold{background:rgba(239,68,68,.15);color:#ef4444}
+.total-card{background:linear-gradient(135deg,#8B0000,#1a0000);border:1px solid rgba(255,69,0,.2);border-radius:12px;padding:24px;margin-bottom:20px;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;text-align:center}
+.total-val{font-size:28px;font-weight:800;background:linear-gradient(90deg,#FF4500,#FFD700);-webkit-background-clip:text;-webkit-text-fill-color:transparent;margin-bottom:4px}
+.total-label{font-size:11px;font-weight:600;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.4)}
+.edit-btn{background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);color:rgba(255,255,255,.5);border-radius:6px;padding:3px 10px;font-size:11px;cursor:pointer;font-family:inherit;transition:all .2s}
+.edit-btn:hover{background:rgba(255,69,0,.1);border-color:rgba(255,69,0,.3);color:#fff}
+.save-indicator{position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#22c55e;color:#fff;padding:8px 20px;border-radius:100px;font-size:13px;font-weight:600;opacity:0;transition:opacity .3s;pointer-events:none}
+.save-indicator.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="save-indicator" id="saveInd">✓ נשמר</div>
+<div class="header">
+  <div>
+    <div style="font-size:22px;font-weight:800;margin-bottom:2px">🔥 BurnBright OKR Dashboard</div>
+    <div class="quarter">Q2 2025 · אפריל — יוני</div>
+  </div>
+  <button class="edit-btn" onclick="resetAll()">↺ איפוס</button>
+</div>
+
+<div class="total-card" id="totals"></div>
+<div class="grid" id="grid"></div>
+
+<script>
+const MEMBERS = [
+  {
+    id:'doran', name:'דורן', role:'CEO · Founder', emoji:'🔥', cls:'card-doran', av:'av-doran', fill:'fill-fire',
+    okrs:[
+      {name:'עסקאות חדשות שנסגרו', target:8, unit:'עסקאות'},
+      {name:'MRR (הכנסה חודשית חוזרת)', target:120000, unit:'₪', format:'currency'},
+      {name:'שיחות Discovery עם לידים חדשים', target:40, unit:'שיחות'},
+      {name:'לקוחות Retainer פעילים', target:12, unit:'לקוחות'},
+    ]
+  },
+  {
+    id:'gal', name:'גל', role:'Creative Director', emoji:'🎨', cls:'card-gal', av:'av-gal', fill:'fill-purple',
+    okrs:[
+      {name:'פרויקטי עיצוב שנמסרו', target:15, unit:'פרויקטים'},
+      {name:'לקוחות מרוצים (NPS 8+)', target:10, unit:'לקוחות'},
+      {name:'עבודות לתיק Portfolio', target:6, unit:'עבודות'},
+      {name:'זמן מסירה ממוצע', target:5, unit:'ימים', inverse:true},
+    ]
+  },
+  {
+    id:'adi', name:'עדי', role:'Automation & DB Expert', emoji:'🤖', cls:'card-adi', av:'av-adi', fill:'fill-blue',
+    okrs:[
+      {name:'זרימות n8n שנבנו', target:60, unit:'זרימות'},
+      {name:'Uptime מערכות (%)', target:99.5, unit:'%', isFloat:true},
+      {name:'לידים שנוסרו אוטומטית', target:500, unit:'לידים'},
+      {name:'שגיאות קריטיות שתוקנו', target:0, unit:'שגיאות', inverse:true},
+    ]
+  },
+  {
+    id:'noa', name:'נועה', role:'Social Media Manager', emoji:'📱', cls:'card-noa', av:'av-noa', fill:'fill-pink',
+    okrs:[
+      {name:'פוסטים שפורסמו', target:90, unit:'פוסטים'},
+      {name:'ריילס שנוצרו', target:30, unit:'ריילס'},
+      {name:'גידול עוקבים Instagram', target:500, unit:'עוקבים'},
+      {name:'לידים ממדיה חברתית', target:40, unit:'לידים'},
+    ]
+  }
+];
+
+let progress = {};
+try { progress = JSON.parse(localStorage.getItem('bb-okr') || '{}'); } catch(e){}
+
+function save(){ try{localStorage.setItem('bb-okr', JSON.stringify(progress));}catch(e){} const ind=document.getElementById('saveInd');ind.classList.add('show');setTimeout(()=>ind.classList.remove('show'),1500); }
+
+function fmtVal(v, unit, fmt, isFloat){
+  if(fmt==='currency') return '₪' + Math.round(v).toLocaleString('he-IL');
+  if(isFloat) return v.toFixed(1) + unit;
+  return Math.round(v) + ' ' + unit;
+}
+
+function updateTotals(){
+  let totalOKRs=0, doneOKRs=0, totalPct=0, members=0;
+  MEMBERS.forEach(m=>{
+    members++;
+    m.okrs.forEach((okr,i)=>{
+      totalOKRs++;
+      const key=m.id+'_'+i;
+      const val=parseFloat(progress[key]||0);
+      const pct=Math.min(100,Math.round((val/okr.target)*100));
+      totalPct+=pct;
+      if(pct>=80)doneOKRs++;
+    });
+  });
+  const avgPct=Math.round(totalPct/totalOKRs);
+  document.getElementById('totals').innerHTML=`
+    <div><div class="total-val">${totalOKRs}</div><div class="total-label">סה"כ OKRs</div></div>
+    <div><div class="total-val">${doneOKRs}</div><div class="total-label">הושגו (80%+)</div></div>
+    <div><div class="total-val">${avgPct}%</div><div class="total-label">ממוצע השגה</div></div>
+    <div><div class="total-val">${members}</div><div class="total-label">אנשי צוות</div></div>
+  `;
+}
+
+function render(){
+  const grid=document.getElementById('grid');
+  grid.innerHTML='';
+  MEMBERS.forEach(m=>{
+    let totalScore=0;
+    const okrHtml=m.okrs.map((okr,i)=>{
+      const key=m.id+'_'+i;
+      const val=parseFloat(progress[key]||0);
+      const pct=okr.inverse?Math.max(0,100-Math.round((val/okr.target)*100*2)):Math.min(100,Math.round((val/okr.target)*100));
+      totalScore+=pct;
+      return `<div class="okr-item">
+        <div class="okr-label">
+          <span class="okr-name">${okr.name}</span>
+          <span class="okr-val">${fmtVal(val,okr.unit,okr.format,okr.isFloat)} / ${fmtVal(okr.target,okr.unit,okr.format,okr.isFloat)}</span>
+        </div>
+        <div class="okr-bar" onclick="editOKR('${key}','${okr.name}',${okr.target})">
+          <div class="${m.fill} okr-fill" style="width:${pct}%"></div>
+        </div>
+      </div>`;
+    }).join('');
+    const avg=Math.round(totalScore/m.okrs.length);
+    const badge=avg>=80?'score-hot':avg>=50?'score-warm':'score-cold';
+    const label=avg>=80?'🟢 On Track':avg>=50?'🟡 Behind':'🔴 At Risk';
+    const card=document.createElement('div');
+    card.className='member-card '+m.cls;
+    card.innerHTML=`
+      <div class="member-header">
+        <div class="member-avatar ${m.av}">${m.emoji}</div>
+        <div><div class="member-name">${m.name}</div><div class="member-role">${m.role}</div></div>
+      </div>
+      ${okrHtml}
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:4px">
+        <span class="score-badge ${badge}">${label} — ${avg}%</span>
+        <button class="edit-btn" onclick="editAll('${m.id}')">✎ עדכן</button>
+      </div>`;
+    grid.appendChild(card);
+  });
+  updateTotals();
+}
+
+function editOKR(key,name,target){
+  const current=progress[key]||0;
+  const val=prompt(`${name}\nיעד: ${target}\nערך נוכחי:`,current);
+  if(val!==null&&!isNaN(parseFloat(val))){ progress[key]=parseFloat(val);save();render(); }
+}
+
+function editAll(memberId){
+  const m=MEMBERS.find(x=>x.id===memberId);
+  if(!m)return;
+  m.okrs.forEach((okr,i)=>{
+    const key=memberId+'_'+i;
+    const current=progress[key]||0;
+    const val=prompt(`${okr.name}\nיעד: ${okr.target} ${okr.unit}\nמה ההתקדמות?`,current);
+    if(val!==null&&!isNaN(parseFloat(val)))progress[key]=parseFloat(val);
+  });
+  save();render();
+}
+
+function resetAll(){
+  if(confirm('לאפס את כל הנתונים?')){ progress={};save();render(); }
+}
+
+render();
+</script>
+</body>
+</html>

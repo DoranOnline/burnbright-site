@@ -1,0 +1,25 @@
+{
+  "name": "BurnBright — The Phoenix Protocol",
+  "short_name": "BurnBright",
+  "description": "סטודיו הנדסת הצמיחה המוביל בישראל",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#000000",
+  "theme_color": "#FF4500",
+  "lang": "he",
+  "dir": "rtl",
+  "orientation": "portrait-primary",
+  "icons": [
+    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any maskable"},
+    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable"}
+  ],
+  "screenshots": [
+    {"src": "/screenshot-home.jpg", "sizes": "1280x720", "type": "image/jpeg", "label": "BurnBright Homepage"}
+  ],
+  "categories": ["business", "marketing"],
+  "shortcuts": [
+    {"name": "אבחון חינם", "short_name": "אבחון", "url": "/#audit", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+    {"name": "מחשבון ROI", "short_name": "ROI", "url": "/#roi", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]},
+    {"name": "WhatsApp דורן", "short_name": "WhatsApp", "url": "https://wa.me/972545016006", "icons": [{"src": "/icon-192.png", "sizes": "192x192"}]}
+  ]
+}
